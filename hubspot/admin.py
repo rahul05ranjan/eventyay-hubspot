@@ -65,6 +65,13 @@ class HubSpotFieldMappingAdmin(admin.ModelAdmin):
     search_fields = ("event__name", "eventyay_field", "hubspot_property")
     readonly_fields = ("created_at", "updated_at")
 
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # Admin edits bypass the mapping form, so refresh the conflict flag here.
+        from .services import check_and_clear_mapping_conflict
+
+        check_and_clear_mapping_conflict(obj.event)
+
 
 @admin.register(SyncLog)
 class SyncLogAdmin(admin.ModelAdmin):
